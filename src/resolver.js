@@ -21,7 +21,17 @@ import epg from './epg.js'
  * 相比原先 20 秒又把取票请求降到 1/15，60 路同放也不会打爆官方接口。
  */
 export const CACHE_MS = 5 * 60 * 1000
-export const LIVE_REFRESH_MS = 5_000
+/**
+ * 在播频道向官方刷新清单的间隔。
+ *
+ * 上游默认 5 秒。出口 IP 被官方 CDN 限流时，这个间隔直接决定「每秒给官方打几枪」：
+ * 一个在播频道 5 秒一次 = 12 次/分钟，两台电视同看两路就是 24 次/分钟，很容易触发
+ * 风控（实测本机出口被限流后，主备 CDN 会同时回 403）。
+ * 官方清单窗口一般有 3~5 个分片（TARGETDURATION 5~9 秒，合计约 18~30 秒），
+ * 把间隔放宽到 10 秒仍能在窗口内拿到新分片，只是分片晚几秒出现。
+ * 可用 YSP_REFRESH_SECONDS 调整，默认沿用上游的 5 秒。
+ */
+export const LIVE_REFRESH_MS = Math.max(1, Number(process.env.YSP_REFRESH_SECONDS) || 5) * 1000
 export const LIVE_IDLE_MS = 15_000
 
 /**

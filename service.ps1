@@ -69,6 +69,16 @@ function Start-YspService {
 
   $env:YSP_PORT = "$Port"
   $env:YSP_HOST = '0.0.0.0'
+  # 可选的本机覆盖配置（不入库）：每行 KEY=VALUE，例如 YSP_REFRESH_SECONDS=10
+  $EnvFile = Join-Path $Dir 'service.env'
+  if (Test-Path $EnvFile) {
+    foreach ($line in Get-Content $EnvFile -Encoding UTF8) {
+      $t = $line.Trim()
+      if (-not $t -or $t.StartsWith('#')) { continue }
+      $kv = $t -split '=', 2
+      if ($kv.Count -eq 2) { [Environment]::SetEnvironmentVariable($kv[0].Trim(), $kv[1].Trim(), 'Process') }
+    }
+  }
   $proc = Start-Process -FilePath $Node -ArgumentList 'src/server.js' -WorkingDirectory $Dir -WindowStyle Hidden -RedirectStandardOutput $OutLog -RedirectStandardError $ErrLog -PassThru
   Set-Content -Path $PidFile -Value $proc.Id -Encoding ascii
   Start-Sleep -Seconds 2

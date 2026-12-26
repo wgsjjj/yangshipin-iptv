@@ -14,3 +14,6 @@ diag-*.txt
 .idea/
 Thumbs.db
 .DS_Store
+
+# 本机覆盖配置（含端口/刷新间隔等，不入库）
+service.env
